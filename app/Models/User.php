@@ -33,6 +33,11 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    public function routeNotificationForTwilio()
+    {
+        return $this->phone; // Assuming 'phone' is the attribute that stores the user's phone number
+    }
+
     public function driver()
     {
         return $this->hasOne(Driver::class);
