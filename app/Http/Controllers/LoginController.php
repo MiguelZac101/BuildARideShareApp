@@ -12,7 +12,7 @@ class LoginController extends Controller
     {
         //validate the phone number
         $request->validate([
-            'phone' => 'required|numeric|min:10'
+            'phone' => 'required|numeric|min:9'
         ]);
 
         //find or create the user
@@ -33,5 +33,29 @@ class LoginController extends Controller
         return response()->json([
             'message' => 'text message notification sent.'
         ], 200);
+    }
+
+    public function verify(Request $request)
+    {
+        //validate the phone number and code
+        $request->validate([
+            'phone' => 'required|numeric|min:9',
+            'login_code' => 'required|numeric|between:100000,999999'
+        ]);
+
+        //find the user
+        $user = User::where('phone', $request->phone)->where('login_code', $request->login_code)->first();
+
+        //is the code provider the same one saved?
+        //if so, return back on auth token
+        if($user) {
+            $user->update(['login_code' => null]);
+
+            return $user->createToken($request->login_code)->plainTextToken;
+        }
+
+        //if not, return back a message
+        return response()->json(['message' => 'invalid verification code.'], 401);
+
     }
 }
